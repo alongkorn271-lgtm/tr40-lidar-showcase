@@ -1,6 +1,9 @@
 # TR40 LiDAR — main_v2 บนเว็บ (Streamlit)
 
-ภาพจากโปรแกรม main_v2 ของวันที่ 2026-11-18 ถึง 2026-11-24 (7 วัน) · LiDAR TR40 532 nm · NARIT เชียงใหม่
+เปิดมาที่วิดีโอแนะนำเต็มจอ (น้องแสง ใน media/ แตะ ▶ เล่นพร้อมเสียง หรือกดข้าม) → หน้าเล่นเกม (game/lidar_game.html)
+→ ปุ่มไปดูข้อมูลจริง
+หน้า Display ของ main_v2 วาดสดจากตัวเลขของ TR40 + ภาพ Particle type ของวันที่ 2026-11-18 ถึง 2026-11-24
+(7 วัน) · LiDAR TR40 532 nm · NARIT เชียงใหม่ · ข้อมูลใน pictures/ เตรียมด้วย `render_pictures`
 สร้างจาก repo หลักด้วย `web_showcase/pack_streamlit.py` — อย่าแก้ไฟล์ในนี้ด้วยมือ ให้ pack ใหม่
 
 ## Deploy บน Streamlit Community Cloud

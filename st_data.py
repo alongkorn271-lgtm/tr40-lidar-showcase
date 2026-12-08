@@ -4,8 +4,10 @@ The .js files are `window.X = {json};` lines; the JSON after the last " = " on t
 """
 from __future__ import annotations
 
+import io
 import json
 import re
+import zipfile
 from pathlib import Path
 
 THAI_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.",
@@ -28,6 +30,24 @@ def load_site_day(site_dir: Path, day: str) -> dict:
     return _read_js(Path(site_dir) / "data" / f"{day}.js")
 
 
+README_REL = "downloads/README.md"
+
+
+def day_files(site_dir: Path, payload: dict) -> list:
+    """The day's downloads that exist, in this order: summary CSV, profiles NetCDF, the README."""
+    rels = (payload["downloads"]["csv"], payload["downloads"]["nc"], README_REL)
+    return [Path(site_dir) / r for r in rels if (Path(site_dir) / r).is_file()]
+
+
+def zip_files(files) -> bytes:
+    """One .zip of the files (flat, by name): the day's single download."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in files:
+            z.write(f, arcname=Path(f).name)
+    return buf.getvalue()
+
+
 # ---- main_v2 pictures (written by render_pictures.py) ----------------------------------------------
 MANIFEST_NAME = "manifest.json"
 
@@ -47,3 +67,16 @@ def picture_days(pictures_dir: Path) -> list:
         return []
     return sorted(p.name for p in folder.iterdir()          # not "<day>.tmp" or a hand copy: not a date
                   if re.fullmatch(r"\d{4}-\d{2}-\d{2}", p.name) and (p / MANIFEST_NAME).is_file())
+
+
+def day_stamp(pictures_dir: Path, day: str) -> tuple:
+    """(name, mtime_ns, size) of each file in the day's folder: changes whenever the day is drawn again."""
+    folder = Path(pictures_dir) / day
+    if not folder.is_dir():
+        return ()
+    out = []
+    for p in folder.iterdir():
+        if p.is_file():
+            st_ = p.stat()
+            out.append((p.name, st_.st_mtime_ns, st_.st_size))
+    return tuple(sorted(out))
