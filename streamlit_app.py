@@ -56,13 +56,13 @@ TEXT = {
         "btn_data": "📊 ไปดูข้อมูลจริง ›",
         "no_video": "ยังไม่มีวิดีโอ — เรนเดอร์ก่อนด้วย `python -m web_showcase.video.render`",
         "no_game": "ไม่พบไฟล์เกม game/lidar_game.html",
-        "sub_display": "ภาพ NRB ทั้งวันของ TR40 ช่อง ∥ และ ⊥ ถึง 15 km · เลือกแผงได้ที่การ์ดตัวเลือก",
-        "sub_ptype": "ชนิดอนุภาคจากสองแกน δ × R_att · TR40 และ Mini-MPL",
+        "sub_display": "ภาพ NRB ทั้งวันของ NARIT Atmos LiDAR ช่อง ∥ และ ⊥ ถึง 15 km · เลือกแผงได้ที่การ์ดตัวเลือก",
+        "sub_ptype": "ชนิดอนุภาคจากสองแกน δ × R_att · NARIT Atmos LiDAR และ Mini-MPL",
         "date": "วันที่",
-        "data": "ข้อมูลวันนี้ (TR40)",
+        "data": "ข้อมูลวันนี้ · NARIT Atmos LiDAR (TR40)",
         "zip": "ดาวน์โหลดข้อมูลวันนี้ (.zip)",
         "readme": "คำอธิบายข้อมูล (README)",
-        "footer": "ข้อมูล: NARIT · LiDAR TR40 532 nm เชียงใหม่ · สัญญาอนุญาต: {license} · เวลาท้องถิ่น (UTC+7)",
+        "footer": "ข้อมูล: NARIT Atmos LiDAR (TR40, 532 nm) เชียงใหม่ · สัญญาอนุญาต: {license} · เวลาท้องถิ่น (UTC+7)",
         "hint": "แตะ » มุมซ้ายบน เพื่อเลือกวันและหน้า",
         "hint_page": "แตะ » มุมซ้ายบน เพื่อเลือกหน้า",
         "dark": "โหมดมืด",
@@ -75,10 +75,10 @@ TEXT = {
         "cap_axes": "แนวนอน = เวลาท้องถิ่น · แนวตั้ง = ความสูง",
         "cap_rti": "แผงบน = ช่อง ∥ (ขนาน) · แผงถัดไป = ช่อง ⊥ (ตั้งฉาก) · สีแดง = สัญญาณกลับมาแรง (ละอองหนาแน่น)",
         "cap_delta": "แผง δ_v: ค่าสูง = อนุภาคไม่กลม เช่น ฝุ่น หรือผลึกน้ำแข็ง",
-        "cap_alt": "เส้นขาวและจุด = ยอดชั้นละออง (ALT) ที่ TR40 หาเอง",
+        "cap_alt": "เส้นขาวและจุด = ยอดชั้นละออง (ALT) ที่ NARIT Atmos LiDAR หาเอง",
         "cap_lines": "RTI as Line = โปรไฟล์ NRB แต่ละเวลาเป็นเส้นแนวตั้ง (กรองสัญญาณรบกวนแล้ว) ยิ่งเบนไปทางขวา "
                      "สัญญาณยิ่งแรง",
-        "cap_altcmp": "แผงล่าง = ALT ของ TR40 ตลอดวัน (เส้นส้ม)",
+        "cap_altcmp": "แผงล่าง = ALT ของ NARIT Atmos LiDAR ตลอดวัน (เส้นส้ม)",
         "cap_profile": "กราฟ Profile = ค่า ∥ และ ⊥ ตามความสูง ณ เวลาที่เลือก",
         "cap_marker": "เส้นขาวแนวตั้ง = เวลาของกราฟ Profile",
     },
@@ -89,13 +89,14 @@ TEXT = {
         "btn_data": "📊 See the real data ›",
         "no_video": "No video yet — render it first with `python -m web_showcase.video.render`",
         "no_game": "The game file game/lidar_game.html is missing",
-        "sub_display": "The TR40's whole-day NRB, ∥ and ⊥, up to 15 km · choose the panels in the options card",
-        "sub_ptype": "Particle type on two axes, δ × R_att · TR40 and Mini-MPL",
+        "sub_display": "The NARIT Atmos LiDAR's whole-day NRB, ∥ and ⊥, up to 15 km · choose the panels in the "
+                       "options card",
+        "sub_ptype": "Particle type on two axes, δ × R_att · NARIT Atmos LiDAR and Mini-MPL",
         "date": "Date",
-        "data": "Today's data (TR40)",
+        "data": "Today's data · NARIT Atmos LiDAR (TR40)",
         "zip": "Download today's data (.zip)",
         "readme": "About the data (README)",
-        "footer": "Data: NARIT · LiDAR TR40 532 nm, Chiang Mai · Licence: {license} · local time (UTC+7)",
+        "footer": "Data: NARIT Atmos LiDAR (TR40, 532 nm), Chiang Mai · Licence: {license} · local time (UTC+7)",
         "hint": "Tap » at the top left to choose the day and the page",
         "hint_page": "Tap » at the top left to choose a page",
         "dark": "Dark mode",
@@ -109,10 +110,10 @@ TEXT = {
         "cap_rti": "Top panel = the ∥ (parallel) channel · next = the ⊥ (perpendicular) channel · "
                    "red = strong return (dense aerosol)",
         "cap_delta": "δ_v panel: high = non-spherical particles such as dust or ice crystals",
-        "cap_alt": "White line and dots = the aerosol layer top (ALT) the TR40 finds by itself",
+        "cap_alt": "White line and dots = the aerosol layer top (ALT) the NARIT Atmos LiDAR finds by itself",
         "cap_lines": "RTI as Line = each time's NRB profile as a vertical line (noise filtered); the further right, "
                      "the stronger the signal",
-        "cap_altcmp": "Bottom panel = the TR40's ALT through the day (orange line)",
+        "cap_altcmp": "Bottom panel = the NARIT Atmos LiDAR's ALT through the day (orange line)",
         "cap_profile": "Profile plot = ∥ and ⊥ against height at the chosen time",
         "cap_marker": "White vertical line = the time of the Profile plot",
     },
@@ -121,14 +122,26 @@ TEXT = {
 # what each shows in the chosen language. Short, so the options card does not wrap them at 1280 px
 OPTION_NAMES = {"rti": "Prototype RTI", "delta": "δ_v RTI", "alt": "ALT overlay", "lines": "RTI as Line",
                 "profile": "Profile view", "altcmp": "ALT Compare"}
-# the particle pictures' titles and captions in English (Thai ones come with the pictures, in manifest.json)
-PTYPE_EN = {
-    "ptype_tr40": ("Particle type — TR40",
-                   "Particle type from the TR40 (δ × R_att) · black line = our ALT (hollow = uncertain, "
-                   "dashed = lower top)"),
-    "ptype_mpl": ("Particle type — Mini-MPL",
-                  "Particle type from the Mini-MPL with the TR40's rules, for comparison · the black line on this "
-                  "picture is the PBL that the MPL's own SigmaMPL software computes (a different method, not ALT)"),
+# the particle pictures' titles and captions in both languages, naming the instrument as visitors know it; the
+# manifest.json that comes with the pictures is the fallback for a picture kind not listed here
+PTYPE_TEXT = {
+    "th": {
+        "ptype_tr40": ("Particle type — NARIT Atmos LiDAR",
+                       "ชนิดอนุภาคจาก NARIT Atmos LiDAR (δ × R_att) · เส้นดำ = ALT ของเรา (กลวง = ไม่แน่ใจ, "
+                       "ประ = ยอดล่าง)"),
+        "ptype_mpl": ("Particle type — Mini-MPL",
+                      "ชนิดอนุภาคจาก Mini-MPL ด้วยกฎเดียวกับ NARIT Atmos LiDAR ไว้เทียบ · เส้นดำบนภาพนี้ = PBL "
+                      "ที่โปรแกรม SigmaMPL ของเครื่อง MPL คำนวณเอง (คนละวิธี ไม่ใช่ ALT)"),
+    },
+    "en": {
+        "ptype_tr40": ("Particle type — NARIT Atmos LiDAR",
+                       "Particle type from the NARIT Atmos LiDAR (δ × R_att) · black line = our ALT (hollow = "
+                       "uncertain, dashed = lower top)"),
+        "ptype_mpl": ("Particle type — Mini-MPL",
+                      "Particle type from the Mini-MPL with the NARIT Atmos LiDAR's rules, for comparison · the "
+                      "black line on this picture is the PBL that the MPL's own SigmaMPL software computes (a "
+                      "different method, not ALT)"),
+    },
 }
 # the option widgets' starting values; set through session state (no default= / value= on the widgets), so a
 # value the viewer chose survives a visit to the other page, where these widgets are not drawn
@@ -186,7 +199,7 @@ DROPDOWN_FIX_JS = """<script>
 </script>"""
 
 # "auto": open on a computer, folded behind » on a phone
-st.set_page_config(page_title="TR40 LiDAR", page_icon="🛰️", layout="wide", initial_sidebar_state="auto")
+st.set_page_config(page_title="NARIT Atmos LiDAR", page_icon="🛰️", layout="wide", initial_sidebar_state="auto")
 for _k, _v in OPTION_DEFAULTS.items():
     _cur = st.session_state.get(_k)
     if _cur is None:                                        # first run, or the chosen segment tapped again
@@ -432,8 +445,7 @@ def ptype_page(day: str) -> None:
     entries = manifest(str(PICS_DIR), day, day_stamp(PICS_DIR, day))["pictures"]
     for e in entries:
         title, caption = e["title"], e["caption"]
-        if lang == "en":
-            title, caption = PTYPE_EN.get(e["kind"], (title, caption))
+        title, caption = PTYPE_TEXT[lang].get(e["kind"], (title, caption))
         with st.container(border=True, key=f"pic-{e['kind']}"):
             st.markdown(f"<div class='card-title'>{ui.escape(title)}</div>", unsafe_allow_html=True)
             st.image(str(PICS_DIR / day / e["file"]), width="stretch")
@@ -450,7 +462,7 @@ W = site_week(str(SITE_DIR))
 
 # ---- sidebar (main_v2's: logo, then the workflow)
 with st.sidebar:
-    st.markdown("<div class='logo'><b>LiDAR</b><span>Analysis Suite · TR40 532 nm</span></div>",
+    st.markdown("<div class='logo'><b>NARIT Atmos LiDAR</b><span>TR40 · 532 nm</span></div>",
                 unsafe_allow_html=True)
     # a dropdown (user 2026-12-03); DROPDOWN_FIX_JS makes Streamlit 1.55 draw all of its rows. One box per
     # language sharing one chosen day: Streamlit 1.55 keeps a box's shown text when only its option labels change

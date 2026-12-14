@@ -1,4 +1,4 @@
-# TR40 LiDAR — main_v2 บนเว็บ (Streamlit)
+# NARIT Atmos LiDAR (TR40) — main_v2 บนเว็บ (Streamlit)
 
 เปิดมาที่วิดีโอแนะนำเต็มจอ (น้องแสง ใน media/ แตะ ▶ เล่นพร้อมเสียง หรือกดข้าม) → หน้าเล่นเกม (game/lidar_game.html)
 → ปุ่มไปดูข้อมูลจริง

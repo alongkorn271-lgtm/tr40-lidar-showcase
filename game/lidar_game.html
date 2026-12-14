@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Laser Dust Hunt · TR40</title>
+<title>Laser Dust Hunt · NARIT Atmos LiDAR</title>
 <!--
   Children's Day LiDAR game (9 Jan 2027): fire the green laser, watch the light come back, read the signal and tap
   the height of the cloud / the top of the dust. Teaches "the later the light returns, the higher it came from"
@@ -110,6 +110,56 @@ footer { display: flex; gap: 10px; padding: 10px 12px calc(12px + env(safe-area-
 .g-lines li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 7px; height: 7px; border-radius: 50%;
   background: var(--accent); }
 
+/* the warm-up: two round arrow buttons (grey, blue while pressed) and a small skip between them */
+.arrow { flex: none; width: 64px; height: 64px; border-radius: 50%; border: 3px solid #D9DBE6; cursor: pointer;
+  display: grid; place-items: center; touch-action: none; padding: 0;
+  background: radial-gradient(circle at 50% 30%, #A3A7B8, #5E6276 72%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .45), inset 0 2px 3px rgba(255, 255, 255, .35); transition: transform .08s; }
+.arrow svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round;
+  stroke-linejoin: round; }
+.arrow.down, .arrow:active { background: radial-gradient(circle at 50% 30%, #78BEFF, #1F6FD6 72%); transform: scale(.95); }
+.arrow.demo { width: 46px; height: 46px; border-width: 2px; cursor: default; }
+.arrow.demo svg { width: 24px; height: 24px; }
+.skip { flex: 1; align-self: center; min-width: 0; background: transparent; border: 1px solid var(--edge);
+  border-radius: 999px; color: var(--chrome); font-size: 13px; font-weight: 600; padding: 8px 10px; cursor: pointer; }
+.linkbtn { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--text2); font-size: 14px;
+  font-weight: 600; text-decoration: underline; cursor: pointer; }
+.w-arrows { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 2px 0 12px; }
+.w-beam { width: 4px; height: 42px; border-radius: 2px; background: var(--laser); box-shadow: 0 0 10px var(--laser); }
+.fp-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fp-row figure, .fp-list figure { margin: 0; }
+.fp-row svg, .fp-list svg { display: block; width: 100%; height: auto; }
+.fp-row figcaption { font-size: 14px; font-weight: 700; margin-top: 4px; }
+.fp-list { display: grid; gap: 8px; text-align: left; margin: 12px 0 6px; }
+.fp-list figure { display: grid; grid-template-columns: 60px 1fr; gap: 10px; align-items: center; }
+.fp-list b { display: block; font-size: 16px; }
+.fp-list span { display: block; font-size: 13.5px; color: var(--text2); line-height: 1.45; }
+
+@media (max-height: 560px) {              /* the site's phone frame is ~477 px tall: every card's buttons must show */
+  .overlay { padding: 8px; }
+  .card { padding: 14px 14px 16px; }
+  .card h1 { font-size: 23px; margin-top: 4px; }
+  #startOv svg { width: 110px; height: 66px; }
+  .steps { margin: 10px 0 12px; gap: 6px; }
+  .steps li { font-size: 14px; line-height: 1.4; }
+  .steps .n { width: 24px; height: 24px; }
+  .guide { padding: 12px 12px 14px; }
+  .g-title { margin-bottom: 6px; }
+  .g-lines { margin: 8px 0 10px; gap: 4px; }
+  .g-lines li { font-size: 14px; line-height: 1.4; }
+  .w-arrows { margin: 0 0 6px; gap: 10px; }
+  .arrow.demo { width: 34px; height: 34px; }
+  .arrow.demo svg { width: 18px; height: 18px; }
+  .w-beam { height: 30px; }
+  .fp-row svg { max-height: 60px; }
+  .fp-row figcaption { font-size: 13px; margin-top: 2px; }
+  .fp-list { gap: 4px; margin: 8px 0 4px; }
+  .fp-list figure { grid-template-columns: 46px 1fr; gap: 8px; }
+  .fp-list span { font-size: 13px; line-height: 1.35; }
+  .card .btn { padding: 11px 10px; }
+  .linkbtn { margin-top: 8px; }
+  .note { margin-top: 8px; }
+}
 @media (max-width: 400px) {
   .lvl b { font-size: 16px; }
   #panel { font-size: 14px; }
@@ -138,6 +188,9 @@ footer { display: flex; gap: 10px; padding: 10px 12px calc(12px + env(safe-area-
     <button class="btn fire" id="fireBtn"></button>
     <button class="btn ok" id="okBtn"></button>
     <button class="btn ok hide" id="nextBtn"></button>
+    <button class="arrow hide" id="leftBtn" aria-label="◀"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></button>
+    <button class="skip hide" id="skipBtn"></button>
+    <button class="arrow hide" id="rightBtn" aria-label="▶"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5"/></svg></button>
   </footer>
 
   <div class="overlay show" id="startOv">
@@ -178,6 +231,25 @@ footer { display: flex; gap: 10px; padding: 10px 12px calc(12px + env(safe-area-
     </div>
   </div>
 
+  <div class="overlay" id="warmOv">
+    <div class="card guide">
+      <div class="g-title" id="wTitle"></div>
+      <div id="wArt"></div>
+      <ul class="g-lines" id="wLines"></ul>
+      <button class="btn ok" id="warmGo"></button>
+      <button class="linkbtn" id="wSkip"></button>
+    </div>
+  </div>
+
+  <div class="overlay" id="warmEndOv">
+    <div class="card guide">
+      <h1 id="weTitle"></h1>
+      <div class="fp-list" id="weCards"></div>
+      <p class="note" id="weCount"></p>
+      <button class="btn ok" id="weGo"></button>
+    </div>
+  </div>
+
   <div class="overlay" id="endOv">
     <div class="card">
       <div class="big" id="endStars"></div>
@@ -211,9 +283,21 @@ const LEVELS = [
   { id: 'smoke', night: true, sigma: 0.09, grow: 1.4 },
 ];
 
+// the warm-up round before level 1: dust, fog and clouds float across, the laser hits them, the graph beside the sky
+// shows each one's fingerprint. All three float (user, 2026-12-14: "ลอยกลางฟ้า"); heights in m.
+const WARM = {
+  secs: 30, fireMs: 400, maxThings: 4,
+  smax: 5,                                         // one graph scale for every hit, so the strengths compare
+  kinds: {
+    fog: { zMid: [350, 650], thick: [500, 700], a: 1.8 },          // droplets: a strong, wide, soft hump
+    dust: { base: [300, 1500], thick: [700, 1000], topMax: 2500, a: 0.8 },   // a flat block, sharp top
+    cloud: { z: [1500, 4500], thick: [260, 360], w: 90, a: 4 },    // a tall spike, little light above
+  },
+};
+
 const STR = {
   th: {
-    title: 'ยิงเลเซอร์หาฝุ่น', sub: 'เกม LiDAR · TR40',
+    title: 'ยิงเลเซอร์หาฝุ่น', sub: 'เกม LiDAR ของ NARIT',
     how1: 'กด “ยิงเลเซอร์” ส่งแสงสีเขียวขึ้นฟ้า',
     how2: 'แสงชนฝุ่นหรือเมฆแล้วสะท้อนกลับมา ยิ่งกลับมาช้า แปลว่ายิ่งอยู่สูง',
     how3: 'ดูกราฟสัญญาณ แตะตรงความสูงที่ใช่ แล้วกด “ยืนยัน”',
@@ -228,10 +312,22 @@ const STR = {
     line: { cloud: 'เมฆ', top: 'ยอดฝุ่น' },
     end: 'จบเกมแล้ว!', again: 'เล่นอีกครั้ง',
     ranks: ['ลองอีกรอบนะ', 'นักล่าฝุ่นฝึกหัด', 'ผู้ช่วยนักวิจัย LiDAR', 'นักวิทย์ LiDAR ตัวจริง!'],
-    endNote: 'อยากเห็นของจริง? ดูข้อมูลของ TR40 ได้ที่หน้า Normalized Relative Backscatter บนเว็บนี้ '
+    endNote: 'อยากเห็นของจริง? ดูข้อมูลจริงของ NARIT Atmos LiDAR ได้ที่หน้า Normalized Relative Backscatter บนเว็บนี้ '
       + 'เส้นสีขาวในภาพคือยอดฝุ่นที่โปรแกรมของเราหาเอง',
     guideTitle: n => `วิธีอ่านกราฟ · ด่าน ${n}`, gotIt: 'เข้าใจแล้ว เริ่มเลย ▶', backToGame: 'กลับไปเล่นต่อ ▶',
     coach: '👆 ยอดแหลมอยู่ตรงนี้',
+    warm: {
+      label: 'ด่านซ้อม', sub: 'ฝุ่น · หมอก · เมฆ', title: 'ด่านซ้อม · รู้จักลายกราฟ',
+      how: 'กดปุ่ม ◀ ▶ เลื่อนเลเซอร์ แสงยิงขึ้นเอง ยิงโดนอะไร ดูกราฟทางขวา',
+      lines: ['เมฆ = เส้นพุ่งแหลมสูง · หมอก = เนินโค้งนุ่ม · ฝุ่น = ราบแล้วตกฮวบตรงยอด',
+              'มีเวลา 30 วินาที อยากไปด่าน 1 เลยก็กดข้ามได้'],
+      go: 'เริ่ม ▶', skip: 'ข้ามไปด่าน 1 ›', goal: 'ยิงให้โดน ฝุ่น หมอก เมฆ แล้วดูกราฟทางขวา',
+      kinds: { dust: 'ฝุ่น', fog: 'หมอก', cloud: 'เมฆ' },
+      endTitle: 'จำได้ไหม?',
+      endLines: { cloud: 'หยดน้ำหนาแน่น สะท้อนแรงสุด แสงทะลุไม่ได้', fog: 'หยดน้ำเล็ก ๆ ใกล้พื้น สะท้อนแรง ขอบนุ่ม',
+                  dust: 'อนุภาคแห้ง สะท้อนน้อยกว่า ยอดฝุ่นตกฮวบ = ALT' },
+      caught: n => `เก็บได้ ${n} ชิ้น`, goL1: 'ไปด่าน 1 ▶',
+    },
     g: { sky: 'ท้องฟ้า', graph: 'กราฟสัญญาณ', more: 'แสงกลับมามาก →', same: 'สูงเท่ากัน →', tapHere: '👆 แตะตรงนี้',
          dustTop: 'ยอดฝุ่น', cloud: 'เมฆ', no: 'ไม่ใช่', one: 'ยิง 1 ครั้ง', many: 'ยิง 10 ครั้ง',
          topLow: 'ยอดชั้นล่าง', topHigh: 'ยอดชั้นบนสุด', alt: 'ภาพวิธีอ่านกราฟ' },
@@ -265,7 +361,7 @@ const STR = {
       { name: 'กลางวันแดดจ้า',
         goal: 'แดดทำให้กราฟยุกยิก ยิงหลาย ๆ ครั้งให้กราฟเรียบขึ้น แล้วแตะยอดฝุ่น',
         tip: 'ยิงเพิ่มอีกหลาย ๆ ครั้ง กราฟจะเรียบขึ้น',
-        fact: 'TR40 ยิงเลเซอร์วินาทีละ 20 ครั้ง แล้วเอาแสงที่กลับมานับพันครั้งมาเฉลี่ยกัน ยิ่งเฉลี่ยมาก ภาพยิ่งชัด' },
+        fact: 'NARIT Atmos LiDAR ยิงเลเซอร์วินาทีละ 20 ครั้ง แล้วเอาแสงที่กลับมานับพันครั้งมาเฉลี่ยกัน ยิ่งเฉลี่ยมาก ภาพยิ่งชัด' },
       { name: 'ควันลอยสูง',
         goal: 'มีควันลอยเป็นชั้นอยู่สูงขึ้นไป แตะยอดของชั้นที่สูงที่สุด',
         tip: 'มีสองชั้น เลือกยอดของชั้นที่อยู่สูงกว่า',
@@ -273,7 +369,7 @@ const STR = {
     ],
   },
   en: {
-    title: 'Laser Dust Hunt', sub: 'A LiDAR game · TR40',
+    title: 'Laser Dust Hunt', sub: 'A NARIT Atmos LiDAR game',
     how1: 'Tap “Fire laser” to send green light up into the sky',
     how2: 'The light hits dust or clouds and bounces back. The later it comes back, the higher it came from',
     how3: 'Read the signal graph, tap the right height, then tap “Check”',
@@ -288,10 +384,23 @@ const STR = {
     line: { cloud: 'Cloud', top: 'Dust top' },
     end: 'All done!', again: 'Play again',
     ranks: ['Have another go', 'Dust hunter in training', 'LiDAR research assistant', 'Real LiDAR scientist!'],
-    endNote: 'Want the real thing? See TR40’s data on the Normalized Relative Backscatter page of this site: '
+    endNote: 'Want the real thing? See the NARIT Atmos LiDAR’s data on the Normalized Relative Backscatter page of this site: '
       + 'the white line is the dust top our program finds by itself.',
     guideTitle: n => `How to read the graph · Level ${n}`, gotIt: 'Got it, let’s go ▶', backToGame: 'Back to the game ▶',
     coach: '👆 the spike is here',
+    warm: {
+      label: 'Warm-up', sub: 'Dust · Fog · Cloud', title: 'Warm-up · learn the graph shapes',
+      how: 'Press ◀ ▶ to move the laser. It fires by itself: see what you hit on the graph on the right',
+      lines: ['Cloud = a tall sharp spike · Fog = a soft rounded hump · Dust = flat, then a sharp drop at its top',
+              'You have 30 seconds. Want level 1 straight away? Tap skip'],
+      go: 'Start ▶', skip: 'Skip to level 1 ›', goal: 'Hit the dust, fog and clouds and watch the graph on the right',
+      kinds: { dust: 'Dust', fog: 'Fog', cloud: 'Cloud' },
+      endTitle: 'Remember these?',
+      endLines: { cloud: 'Thick water droplets: the strongest return, light can’t get through',
+                  fog: 'Tiny water droplets near the ground: a strong return with soft edges',
+                  dust: 'Dry particles: a weaker return; the sharp drop at its top = ALT' },
+      caught: n => `${n} caught`, goL1: 'Go to level 1 ▶',
+    },
     g: { sky: 'Sky', graph: 'Signal graph', more: 'more light →', same: 'same height', tapHere: '👆 tap here',
          dustTop: 'Dust top', cloud: 'Cloud', no: 'no', one: '1 shot', many: '10 shots',
          topLow: 'lower top', topHigh: 'highest top', alt: 'How to read the graph' },
@@ -325,7 +434,7 @@ const STR = {
       { name: 'Sunny day',
         goal: 'Sunlight makes the graph jumpy. Fire many times to smooth it, then tap the dust top',
         tip: 'Fire a few more times and the graph gets smoother',
-        fact: 'TR40 fires 20 laser pulses every second and averages the light from thousands of them: the more it averages, the clearer the picture.' },
+        fact: 'The NARIT Atmos LiDAR fires 20 laser pulses every second and averages the light from thousands of them: the more it averages, the clearer the picture.' },
       { name: 'High smoke',
         goal: 'A smoke layer floats higher up. Tap the top of the highest layer',
         tip: 'Two layers: pick the top of the higher one',
@@ -360,10 +469,42 @@ const t = () => STR[lang];
 const S = {
   state: 'start', li: 0, scene: null, sum: null, n: 0, shot: null, queue: 0,
   markZ: null, dragging: false, results: [], revealT: 0, parts: [], sparks: [], flash: 0,
-  tipShown: false,
+  tipShown: false, warm: null,
 };
+const inWarm = () => S.state === 'warmGuide' || S.state === 'warm' || S.state === 'warmEnd';
 
-// ---- the scene: layers -> the true (range-corrected, normalised) signal ----
+// ---- the true (range-corrected, normalised) signal of a set of layers; the levels and the warm-up share it ----
+function trueSignal(layers) {
+  const truth = new Float32Array(NB), trans = new Float32Array(NB);
+  let peak = 0;
+  for (let i = 0; i < NB; i++) {
+    const z = (i + 0.5) * DZ;
+    let v = 0.22 * Math.exp(-z / 8000), tr = 1;       // air molecules
+    for (const L of layers) {
+      if (L.k === 'dust') v += L.a * (1 - 0.3 * z / L.top) * sig((L.top - z) / 45);
+      if (L.k === 'smoke') v += L.a * sig((z - L.base) / 45) * sig((L.top - z) / 45);
+      if (L.k === 'cloud') {
+        v += L.a * Math.exp(-0.5 * ((z - L.z) / L.w) ** 2);
+        tr *= 1 - 0.8 * sig((z - L.z - L.w) / 40);    // little light gets past a cloud
+      }
+      if (L.k === 'fog') {
+        v += L.a * Math.exp(-0.5 * ((z - L.z) / L.w) ** 2);
+        tr *= 1 - 0.35 * sig((z - L.z - 1.5 * L.w) / 60);   // fog lets more light through than a cloud
+      }
+    }
+    truth[i] = v * tr; trans[i] = tr; peak = Math.max(peak, truth[i]);
+  }
+  return { truth, trans, sMax: peak * 1.2 };
+}
+// a warm-up thing {kind, base, top} -> its layer: fog a soft hump, dust a flat slab, cloud a narrow spike
+function layerOf(th) {
+  const K = WARM.kinds[th.kind], mid = (th.base + th.top) / 2;
+  if (th.kind === 'fog') return { k: 'fog', z: mid, w: (th.top - th.base) / 3, a: K.a };
+  if (th.kind === 'dust') return { k: 'smoke', base: th.base, top: th.top, a: K.a };
+  return { k: 'cloud', z: mid, w: K.w, a: K.a };
+}
+
+// ---- a level's scene: its layers and their signal ----
 function makeScene(L) {
   const r = Math.random;
   const s = { id: L.id, night: L.night, sigma: L.sigma, grow: L.grow, layers: [] };
@@ -380,22 +521,7 @@ function makeScene(L) {
     const H = 600 + r() * 700, base = H + 500 + r() * 700, top = Math.min(base + 500 + r() * 800, 4500);
     s.layers.push({ k: 'dust', top: H, a: 0.9 }, { k: 'smoke', base, top, a: 0.6 }); s.target = top; s.kind = 'top';
   }
-  s.truth = new Float32Array(NB); s.trans = new Float32Array(NB);
-  let peak = 0;
-  for (let i = 0; i < NB; i++) {
-    const z = (i + 0.5) * DZ;
-    let v = 0.22 * Math.exp(-z / 8000), tr = 1;       // air molecules
-    for (const L of s.layers) {
-      if (L.k === 'dust') v += L.a * (1 - 0.3 * z / L.top) * sig((L.top - z) / 45);
-      if (L.k === 'smoke') v += L.a * sig((z - L.base) / 45) * sig((L.top - z) / 45);
-      if (L.k === 'cloud') {
-        v += L.a * Math.exp(-0.5 * ((z - L.z) / L.w) ** 2);
-        tr *= 1 - 0.8 * sig((z - L.z - L.w) / 40);    // little light gets past a cloud
-      }
-    }
-    s.truth[i] = v * tr; s.trans[i] = tr; peak = Math.max(peak, s.truth[i]);
-  }
-  s.sMax = peak * 1.2;
+  Object.assign(s, trueSignal(s.layers));           // truth, trans, sMax
   s.specks = Array.from({ length: 240 }, () => ({ u: r(), z: r() * ZMAX }));
   s.puffs = Array.from({ length: 18 }, (_, i) => ({ u: (i + 0.2 + r() * 0.6) / 18, dz: (r() - 0.5) * 1.1, r: 0.75 + 0.5 * r() }));
   return s;
@@ -410,28 +536,151 @@ function noisyShot(s) {
 }
 const binOf = z => Math.max(0, Math.min(NB - 1, Math.floor(z / DZ)));
 
-// ---- sound (tiny WebAudio beeps, made on the first tap) ----
-const sfx = {
-  ac: null,
-  tone(f0, f1, dur, type, gain, delay = 0) {
-    if (muted) return;
+// ---- sound: effects and music, all made in code (no audio files); nothing sounds before the first tap ----
+const FX_GAIN = 2.5;                           // effects master: 2.5x the old beeps
+const MUSIC_GAIN = 0.6;                        // music master; with its note levels the music sits under the effects
+const audio = {
+  ctx: null, fx: null, mus: null,
+  unlock() {                                   // called from taps and keys only (never from mute, language or help)
     try {
-      const A = this.ac || (this.ac = new (window.AudioContext || window.webkitAudioContext)());
-      if (A.state === 'suspended') A.resume();
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; } catch (e) { /* older iOS */ } }
+        this.ctx = new AC();                   // 'playback' above: plays with the iPhone's silent switch on
+        this.fx = this.ctx.createGain(); this.fx.connect(this.ctx.destination);
+        this.mus = this.ctx.createGain(); this.mus.connect(this.ctx.destination);
+        this.apply();
+      }
+      if (this.ctx.state === 'suspended' && !document.hidden && !muted) this.ctx.resume();
+    } catch (e) { this.ctx = null; }           // no audio: the game plays silently
+  },
+  apply() {                                    // mute / unmute: both masters change at once
+    if (!this.ctx) return;
+    const t0 = this.ctx.currentTime;
+    for (const [node, on] of [[this.fx, FX_GAIN], [this.mus, MUSIC_GAIN]]) {
+      node.gain.cancelScheduledValues(t0); node.gain.setValueAtTime(muted ? 0 : on, t0);
+    }
+    if (!muted && this.ctx.state === 'suspended' && !document.hidden) this.ctx.resume();
+  },
+};
+const sfx = {
+  log: [],                                     // every effect asked for, with or without audio (last 50)
+  note(name) { this.log.push(name); if (this.log.length > 50) this.log.shift(); },
+  tone(f0, f1, dur, type, gain, delay = 0, out = audio.fx) {
+    const A = audio.ctx;
+    if (!A || muted) return;
+    try {
       const t0 = A.currentTime + delay, o = A.createOscillator(), g = A.createGain();
       o.type = type; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
       g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g); g.connect(A.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+      o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + dur + 0.02);
     } catch (e) { /* no audio: play silently */ }
   },
-  fire() { this.tone(1500, 260, 0.16, 'square', 0.03); },
-  back() { this.tone(700, 1100, 0.07, 'sine', 0.05); },
+  noise(dur, gain, freq, q, delay = 0) {       // a filtered noise burst (puffs and booms)
+    const A = audio.ctx;
+    if (!A || muted) return;
+    try {
+      const n = Math.ceil(A.sampleRate * dur), buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const t0 = A.currentTime + delay, src = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain();
+      src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + dur * 0.25);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(f); f.connect(g); g.connect(audio.fx); src.start(t0); src.stop(t0 + dur + 0.02);
+    } catch (e) { /* no audio: play silently */ }
+  },
+  fire() { this.note('fire'); this.tone(1500, 260, 0.16, 'square', 0.03); },
+  back() { this.note('back'); this.tone(700, 1100, 0.07, 'sine', 0.05); },
   result(n) {
+    this.note('result');
     if (n === 0) { this.tone(330, 250, 0.3, 'triangle', 0.06); return; }
     const notes = [523, 659, 784, 1047];
     for (let i = 0; i <= n; i++) this.tone(notes[i], notes[i] * 1.01, 0.2, 'triangle', 0.07, i * 0.12);
   },
+  hit(kind) {                                  // a warm-up hit: cloud = deep boom, fog = soft puff, dust = gritty ticks
+    this.note('hit:' + kind);
+    if (kind === 'cloud') { this.tone(190, 48, 0.5, 'sine', 0.12); this.noise(0.4, 0.06, 260, 0.8); }
+    else if (kind === 'fog') { this.noise(0.35, 0.05, 900, 0.7); this.tone(520, 390, 0.25, 'sine', 0.025); }
+    else for (let i = 0; i < 3; i++) this.tone(2400 - i * 300, 1500 - i * 200, 0.045, 'square', 0.022, i * 0.05);
+  },
+  start() {                                    // a round begins
+    this.note('start');
+    [392, 523, 659].forEach((f, i) => this.tone(f, f * 1.01, 0.12, 'triangle', 0.06, i * 0.08));
+  },
+  tick() { this.note('tick'); this.tone(1320, 1300, 0.05, 'square', 0.03); },   // the warm-up's last seconds
+  fanfare() {                                  // the end screen
+    this.note('fanfare');
+    [[523, 0], [659, 0.12], [784, 0.24], [1047, 0.36], [784, 0.52], [1047, 0.64]]
+      .forEach(([f, d], i) => this.tone(f, f * 1.005, i === 5 ? 0.6 : 0.14, 'triangle', 0.07, d));
+  },
 };
+
+// six original tunes, one per round, 8 bars each: eighth-note steps, MIDI note numbers, 0 = rest. Each is four
+// 2-bar phrases, A · A with a new ending · B · A with the home ending, so the loop does not feel like one bar repeated
+const form = (A, end1, B, end2) => [...A, ...A.slice(0, 8), ...end1, ...B, ...A.slice(0, 8), ...end2];
+const TUNES = {
+  warm: { bpm: 140, wave: 'square',                                      // lively
+          lead: form([72, 0, 76, 79, 81, 0, 79, 76, 74, 0, 76, 72, 69, 0, 72, 0], [74, 0, 77, 81, 79, 0, 0, 0],
+                     [77, 0, 81, 84, 81, 0, 77, 74, 76, 0, 79, 83, 84, 0, 0, 0], [76, 0, 74, 71, 72, 0, 0, 0]),
+          bass: form([48, 0, 48, 0, 53, 0, 53, 0, 55, 0, 55, 0, 48, 0, 55, 0], [50, 0, 50, 0, 55, 0, 55, 0],
+                     [53, 0, 53, 0, 53, 0, 53, 0, 52, 0, 52, 0, 55, 0, 55, 0], [55, 0, 55, 0, 48, 0, 0, 0]) },
+  cloud: { bpm: 84, wave: 'sine',                                        // calm
+           lead: form([64, 0, 0, 67, 0, 0, 71, 0, 69, 0, 0, 67, 0, 0, 64, 0], [66, 0, 0, 69, 0, 0, 67, 0],
+                      [72, 0, 0, 71, 0, 0, 69, 0, 67, 0, 0, 69, 0, 0, 71, 0], [67, 0, 0, 66, 64, 0, 0, 0]),
+           bass: form([40, 0, 0, 0, 45, 0, 0, 0, 43, 0, 0, 0, 40, 0, 0, 0], [38, 0, 0, 0, 43, 0, 0, 0],
+                      [36, 0, 0, 0, 38, 0, 0, 0, 40, 0, 0, 0, 43, 0, 0, 0], [38, 0, 0, 0, 40, 0, 0, 0]) },
+  dust: { bpm: 120, wave: 'triangle',                                    // bouncy
+          lead: form([67, 0, 67, 71, 0, 74, 0, 71, 69, 0, 69, 72, 0, 71, 0, 0], [69, 0, 71, 72, 0, 74, 0, 0],
+                     [72, 0, 72, 76, 0, 79, 0, 76, 74, 0, 74, 71, 0, 72, 0, 0], [71, 0, 69, 66, 0, 67, 0, 0]),
+          bass: form([43, 0, 50, 0, 43, 0, 50, 0, 45, 0, 52, 0, 47, 0, 50, 0], [45, 0, 52, 0, 50, 0, 50, 0],
+                     [48, 0, 55, 0, 48, 0, 55, 0, 50, 0, 57, 0, 50, 0, 57, 0], [50, 0, 50, 0, 43, 0, 0, 0]) },
+  dustcloud: { bpm: 104, wave: 'sawtooth',                               // a little tense
+               lead: form([69, 0, 72, 0, 71, 0, 68, 0, 69, 0, 76, 0, 74, 72, 71, 0], [72, 0, 71, 0, 69, 0, 68, 0],
+                          [76, 0, 77, 0, 76, 0, 74, 0, 72, 0, 74, 0, 76, 0, 0, 0], [71, 0, 68, 0, 69, 0, 0, 0]),
+               bass: form([45, 45, 0, 45, 44, 44, 0, 44, 45, 45, 0, 45, 40, 40, 0, 40], [41, 41, 0, 41, 40, 40, 0, 40],
+                          [41, 41, 0, 41, 43, 43, 0, 43, 45, 45, 0, 45, 40, 40, 0, 40], [40, 40, 0, 40, 45, 0, 0, 0]) },
+  day: { bpm: 128, wave: 'triangle',                                     // bright
+         lead: form([76, 79, 84, 0, 79, 0, 76, 0, 77, 81, 84, 0, 81, 0, 79, 0], [77, 81, 83, 0, 86, 0, 84, 0],
+                    [81, 84, 88, 0, 84, 0, 81, 0, 79, 83, 86, 0, 83, 0, 79, 0], [77, 79, 83, 0, 84, 0, 0, 0]),
+         bass: form([48, 0, 55, 0, 52, 0, 55, 0, 53, 0, 57, 0, 55, 0, 59, 0], [53, 0, 57, 0, 55, 0, 59, 0],
+                    [57, 0, 52, 0, 57, 0, 52, 0, 55, 0, 59, 0, 55, 0, 59, 0], [55, 0, 59, 0, 48, 0, 0, 0]) },
+  smoke: { bpm: 76, wave: 'sine',                                        // mysterious
+           lead: form([62, 0, 0, 65, 0, 0, 63, 0, 0, 61, 0, 0, 62, 0, 0, 58], [0, 61, 0, 0, 60, 0, 0, 0],
+                      [65, 0, 0, 68, 0, 0, 66, 0, 0, 64, 0, 0, 65, 0, 0, 61], [0, 61, 0, 0, 62, 0, 0, 0]),
+           bass: form([38, 0, 0, 0, 0, 0, 37, 0, 0, 0, 0, 0, 38, 0, 0, 0], [0, 0, 37, 0, 36, 0, 0, 0],
+                      [41, 0, 0, 0, 0, 0, 40, 0, 0, 0, 0, 0, 41, 0, 0, 0], [0, 0, 37, 0, 38, 0, 0, 0]) },
+};
+const midiHz = m => 440 * 2 ** ((m - 69) / 12);
+const music = {                                // a look-ahead scheduler on setInterval: runs without animation frames
+  track: null, timer: 0, step: 0, next: 0,
+  play(id) {
+    if (this.track === id) return;
+    this.stop();
+    this.track = id; this.step = 0; this.next = 0;
+    this.timer = setInterval(() => this.pump(), 60);
+    this.pump();
+  },
+  stop() { clearInterval(this.timer); this.timer = 0; this.track = null; },
+  pump() {
+    const A = audio.ctx, T = TUNES[this.track];
+    if (!A || !T) return;
+    if (this.next < A.currentTime) this.next = A.currentTime + 0.05;   // first note, or back from a pause
+    const dur = 30 / T.bpm, soft = T.wave === 'square' || T.wave === 'sawtooth' ? 0.5 : 1;
+    while (this.next < A.currentTime + 0.25) {
+      const i = this.step % T.lead.length, d = this.next - A.currentTime;
+      if (!muted) {
+        if (T.lead[i]) sfx.tone(midiHz(T.lead[i]), midiHz(T.lead[i]), dur * 0.9, T.wave, 0.07 * soft, d, audio.mus);
+        if (T.bass[i]) sfx.tone(midiHz(T.bass[i]), midiHz(T.bass[i]), dur * 1.6, 'triangle', 0.09, d, audio.mus);
+      }
+      this.next += dur; this.step++;
+    }
+  },
+};
+document.addEventListener('visibilitychange', () => {   // a hidden page goes quiet; it picks up where it was
+  if (!audio.ctx) return;
+  if (document.hidden) audio.ctx.suspend(); else if (!muted) audio.ctx.resume();
+});
 
 // ---- "how to read the graph" pictures (SVG, one per level): the sky on the left, the graph on the right,
 // the same heights side by side, with a gold guide line at the height to tap ----
@@ -549,7 +798,20 @@ function rr(c, x, y, w, h, r) {
 }
 const FONT = '"IBM Plex Sans Thai", "Inter", system-ui, sans-serif';
 
-// the parts that do not move: sky, stars/sun, mountains, ground, TR40, height ruler, plot frame
+// the instrument on the ground at x = bx, its name under it (smaller until it fits the sky, kept inside the sky)
+function drawInstrument(c, bx, night) {
+  const gy = G.bottom;
+  c.fillStyle = '#E6E8F0'; rr(c, bx - 30, gy + 6, 60, 26, 4); c.fill();
+  c.fillStyle = '#9AA0B8'; c.fillRect(bx - 22, gy + 15, 9, 17);
+  c.fillStyle = '#35375B'; c.fillRect(bx - 8, gy, 16, 7);
+  c.fillStyle = night ? '#A9ACC0' : '#14301A'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  let fs = 11;
+  do { c.font = `700 ${fs}px ${FONT}`; } while (c.measureText('NARIT Atmos LiDAR').width > G.skyX1 - G.skyX0 - 8 && --fs > 7);
+  const lw = c.measureText('NARIT Atmos LiDAR').width;
+  c.fillText('NARIT Atmos LiDAR', Math.min(Math.max(bx, G.skyX0 + lw / 2 + 2), G.skyX1 - lw / 2 - 2), gy + 48);
+}
+
+// the parts that do not move: sky, stars/sun, mountains, ground, the instrument, height ruler, plot frame
 function buildBg() {
   if (!G) return;
   const night = S.scene ? S.scene.night : true;
@@ -581,16 +843,12 @@ function buildBg() {
   c.beginPath(); c.moveTo(0, G.bottom);
   for (const [fx, fy] of hills) c.lineTo(fx * G.w, G.bottom - 36 + fy * 36);
   c.lineTo(G.w, G.bottom); c.closePath(); c.fill();
-  // ground + TR40
+  // ground + the instrument (in the warm-up it moves, so it is drawn every frame instead)
   c.fillStyle = night ? '#0D1A14' : '#3F6B35'; c.fillRect(0, G.bottom, G.w, G.h - G.bottom);
-  const bx = G.beamX, gy = G.bottom;
-  c.fillStyle = '#E6E8F0'; rr(c, bx - 30, gy + 6, 60, 26, 4); c.fill();
-  c.fillStyle = '#9AA0B8'; c.fillRect(bx - 22, gy + 15, 9, 17);
-  c.fillStyle = '#35375B'; c.fillRect(bx - 8, gy, 16, 7);
-  c.fillStyle = night ? '#A9ACC0' : '#14301A'; c.font = `700 11px ${FONT}`; c.textAlign = 'center';
-  c.textBaseline = 'alphabetic'; c.fillText('TR40 LiDAR', bx, gy + 48);
-  // plot frame
-  c.fillStyle = 'rgba(6,9,24,.66)'; rr(c, G.plotX0, G.top - 34, G.plotW, G.bottom - G.top + 58, 12); c.fill();
+  if (!inWarm()) drawInstrument(c, G.beamX, night);
+  // plot frame (in the warm-up it reaches down over the three cards)
+  const frameH = inWarm() ? G.h - 4 - (G.top - 34) : G.bottom - G.top + 58;
+  c.fillStyle = 'rgba(6,9,24,.66)'; rr(c, G.plotX0, G.top - 34, G.plotW, frameH, 12); c.fill();
   c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 1; c.stroke();
   // height ruler + grid
   c.textAlign = 'left'; c.textBaseline = 'middle'; c.font = `600 12px ${FONT}`;
@@ -645,13 +903,17 @@ function updateShot(now) {
 
 // ---- drawing every frame ----
 let paused = false;                            // test hook only: freezes the picture for a screenshot
+let lastNow = 0;
 function frame(now) {
   requestAnimationFrame(frame);
+  const dt = lastNow ? now - lastNow : 0; lastNow = now;
   if (!G || paused) return;
+  if (S.state === 'warm') warmUpdate(dt);
   if (S.shot) updateShot(now);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (S.scene) {
+  if (inWarm() && S.warm) drawWarm(now);
+  else if (S.scene) {
     if (S.state === 'reveal') drawLayers(Math.min((now - S.revealT) / 700, 1));
     drawSparks(now); drawBeam(now); drawParticles(now); drawPlot(now); drawMarks();
   }
@@ -809,7 +1071,10 @@ function drawMarks() {
 let lastWatch = '';
 function updateWatch(now) {
   let html;
-  if (S.shot) {
+  if (inWarm() && S.warm) {
+    const sec = Math.ceil(S.warm.left - 1e-9);
+    html = `⏱ <b>0:${String(sec).padStart(2, '0')}</b><br><span>${t().warm.caught(warmCaught())}</span>`;
+  } else if (S.shot) {
     const tau = Math.min(now - S.shot.t0, RT_MS);
     html = `⏱ <b>${(tau * US_PER_MS).toFixed(1)} µs</b><br><span>${t().from} ${km(tau / RT_MS * ZMAX)} km</span>`;
   } else {
@@ -842,11 +1107,269 @@ cv.addEventListener('pointermove', e => {
 function startGame() {
   S.results = []; S.li = 0;
   $('startOv').classList.remove('show'); $('endOv').classList.remove('show');
-  startLevel();
+  startWarm();
+}
+
+// ---- the warm-up round (before level 1; not scored) ----
+const WARM_KINDS = ['dust', 'fog', 'cloud'];
+const FP_SAMPLE = { dust: { kind: 'dust', base: 800, top: 1700 }, fog: { kind: 'fog', base: 250, top: 850 },
+                    cloud: { kind: 'cloud', base: 2850, top: 3150 } };
+const ARROW_L = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg>', ARROW_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5"/></svg>';
+function newWarm() {
+  return { left: WARM.secs, pos: 0.5, dir: 0, things: [], pulses: [], sparks: [], graph: null,
+           counts: { dust: 0, fog: 0, cloud: 0 }, spawned: [], clock: 0, nextSpawn: 300, nextFire: 200,
+           cycle: [], side: 1 };
+}
+function startWarm() {
+  S.warm = newWarm(); S.scene = null; S.state = 'warmGuide';
+  ['guideOv', 'warmEndOv'].forEach(id => $(id).classList.remove('show'));
+  buildBg();
+  $('warmOv').classList.add('show');
+  renderAll();
+}
+function warmGo() {                            // the guide card's button: starts the round, or goes back to it after "?"
+  $('warmOv').classList.remove('show');
+  if (S.state === 'warmGuide') { S.state = 'warm'; sfx.start(); }
+  if (S.state === 'warm') music.play('warm');
+  renderAll();
+}
+function warmUpdate(dt) {                      // one step of the round; a long gap (tab hidden) counts as 100 ms
+  if (S.state !== 'warm' || document.querySelector('.overlay.show')) return;
+  dt = Math.min(Math.max(dt, 0), 100);
+  const W = S.warm;
+  W.clock += dt;                               // ms played; whole-ms steps add up exactly
+  const secBefore = Math.ceil(W.left);
+  W.left = Math.max(0, WARM.secs - W.clock / 1000);
+  const sec = Math.ceil(W.left);
+  if (sec < secBefore && sec >= 1 && sec <= 5) sfx.tick();             // 5, 4, 3, 2, 1
+  W.pos = clamp01(W.pos + W.dir * MOVE * dt / 1000);
+  for (const th of W.things) { th.x0 += th.vx * dt / 1000; th.x1 += th.vx * dt / 1000; }
+  W.things = W.things.filter(th => W.clock - th.born < LIFE_MS && th.x1 > 0 && th.x0 < 1);   // faded, or off the side
+  if (W.clock >= W.nextSpawn) {
+    if (W.things.length < WARM.maxThings) warmSpawn();
+    W.nextSpawn = W.clock + SPAWN_MS;
+  }
+  if (W.clock >= W.nextFire) { warmFire(); W.nextFire = W.clock + WARM.fireMs; }
+  for (const pu of W.pulses) {                 // each pulse climbs; it stops at the lowest thing in its column
+    const z0 = pu.z; pu.z += PULSE_V * dt;
+    const th = lowestIn(pu.f, z0, pu.z);
+    if (th) { warmHit(th, pu.f); pu.done = true; } else if (pu.z > ZMAX) pu.done = true;
+  }
+  W.pulses = W.pulses.filter(pu => !pu.done);
+  if (W.clock >= WARM.secs * 1000) warmEnd();
+}
+function warmEnd() {
+  if (S.state !== 'warm') return;
+  S.state = 'warmEnd';
+  music.stop(); sfx.fanfare();
+  $('warmEndOv').classList.add('show');
+  renderAll();
+}
+function goLevel1() {                          // skip, or "go to level 1": only from the warm-up, so a double tap is harmless
+  if (!inWarm()) return;
+  $('warmOv').classList.remove('show'); $('warmEndOv').classList.remove('show');
+  S.li = 0; startLevel();
+}
+// a kind's fingerprint as an SVG path in the box (x0, y0, w, h): height up, strength right, the warm-up's one scale
+function fpPath(kind, x0, y0, w, h) {
+  const v = trueSignal([layerOf(FP_SAMPLE[kind])]).truth;
+  let d = '';
+  for (let i = 0; i < NB; i += 2) {
+    const x = x0 + Math.min(v[i] / WARM.smax, 1) * w, y = y0 + h - (i + 0.5) / NB * h;
+    d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+  }
+  return d;
+}
+function fpSvg(kind) {
+  return `<svg viewBox="0 0 90 96" aria-hidden="true"><rect width="90" height="96" rx="10" fill="#0B1026"/>`
+    + `<line x1="8" y1="90" x2="82" y2="90" stroke="#3A3D58"/><line x1="8" y1="6" x2="8" y2="90" stroke="#3A3D58"/>`
+    + `<path d="${fpPath(kind, 8, 6, 74, 84)}" fill="none" stroke="#3BFF6B" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+}
+function renderWarm() {
+  const W = t().warm;
+  $('wTitle').textContent = W.title;
+  $('wArt').innerHTML = `<div class="w-arrows"><span class="arrow demo">${ARROW_L}</span><span class="w-beam"></span>`
+    + `<span class="arrow demo">${ARROW_R}</span></div><div class="fp-row">`
+    + WARM_KINDS.map(k => `<figure>${fpSvg(k)}<figcaption>${W.kinds[k]}</figcaption></figure>`).join('') + '</div>';
+  $('wLines').innerHTML = [W.how, ...W.lines].map(x => `<li>${x}</li>`).join('');
+  $('warmGo').textContent = S.state === 'warmGuide' ? W.go : t().backToGame;
+  $('wSkip').textContent = W.skip;
+  $('weTitle').textContent = W.endTitle;
+  $('weCards').innerHTML = WARM_KINDS.map(k => `<figure>${fpSvg(k)}<figcaption><b>${W.kinds[k]}</b>`
+    + `<span>${W.endLines[k]}</span></figcaption></figure>`).join('');
+  $('weCount').textContent = S.warm ? W.caught(warmCaught()) : '';
+  $('weGo').textContent = W.goL1;
+}
+const warmCaught = () => S.warm ? S.warm.counts.dust + S.warm.counts.fog + S.warm.counts.cloud : 0;
+
+// ---- warm-up play: the arrows move the instrument, things drift across, pulses climb and hit ----
+const MOVE = 0.6;                              // sky widths per second while an arrow is held
+const TAP = 0.02;                              // a short tap moves this much
+const PULSE_V = 6;                             // m per ms: a pulse climbs the 5 km sky in under a second
+const SPAWN_MS = 1600;
+const WARM_LOOK = { dust: { w: 0.22, color: '#E8A866' }, fog: { w: 0.36, color: '#D6E6F2' },
+                    cloud: { w: 0.26, color: '#FFFFFF' } };
+const LIFE_MS = 6500, FADE_IN = 400, FADE_OUT = 900;   // a thing stays this long, then fades away
+const AIR = trueSignal([]).truth;              // clean air only: the graph before the first hit
+const FP_TRUTH = Object.fromEntries(WARM_KINDS.map(k => [k, trueSignal([layerOf(FP_SAMPLE[k])]).truth]));
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const between = ([a, b]) => a + Math.random() * (b - a);
+const beamX = () => G.skyX0 + 14 + S.warm.pos * (G.skyX1 - G.skyX0 - 28);
+const beamFrac = () => (beamX() - G.skyX0) / (G.skyX1 - G.skyX0);    // the beam in sky fractions, like things
+function warmSpawn(kind, opts = {}) {          // a new thing; without x it enters from the next side
+  const W = S.warm;
+  if (!kind) {
+    if (!W.cycle.length) W.cycle = WARM_KINDS.slice().sort(() => Math.random() - 0.5);
+    kind = W.cycle.pop();
+  }
+  const K = WARM.kinds[kind], w = WARM_LOOK[kind].w;
+  let base, top;
+  if (kind === 'dust') { base = between(K.base); top = Math.min(base + between(K.thick), K.topMax); }
+  else { const z = between(kind === 'fog' ? K.zMid : K.z), th = between(K.thick); base = z - th / 2; top = z + th / 2; }
+  if (opts.base != null) { base = opts.base; top = opts.top; }
+  let c, vx = 0;
+  if (opts.x != null) c = opts.x;
+  else {                                       // away from the beam, drifting further away: the player goes to it
+    const b = beamFrac(), lo = w / 2, hi = 1 - w / 2, gap = w / 2 + 0.06;
+    const spans = [[lo, Math.min(hi, b - gap)], [Math.max(lo, b + gap), hi]].filter(([a, z]) => z > a);
+    c = spans.length ? between(spans[Math.floor(Math.random() * spans.length)]) : (b < 0.5 ? hi : lo);
+    vx = Math.sign(c - b || 1) * between([0.02, 0.04]);
+  }
+  const x0 = c - w / 2;
+  const th = { kind, base, top, x0, x1: x0 + w, vx, born: W.clock, phase: Math.random() * 6.3,
+               specks: Array.from({ length: 26 }, () => [Math.random(), Math.random()]) };
+  W.things.push(th); W.spawned.push({ kind, base, top });
+  return th;
+}
+const warmColumn = f => S.warm.things.filter(o => o.x0 <= f && f <= o.x1);
+function lowestIn(f, z0, z1) {                 // the lowest thing over x = f that the pulse reached between z0 and z1
+  let best = null;
+  for (const o of warmColumn(f)) if (o.top >= z0 && o.base <= z1 && (!best || o.base < best.base)) best = o;
+  return best;
+}
+function warmFire() { if (S.state === 'warm') S.warm.pulses.push({ f: beamFrac(), z: 0 }); }
+function warmHit(th, f) {                      // the graph = the whole column's true signal at the moment of the hit
+  const W = S.warm;
+  W.graph = { kind: th.kind, z: (th.base + th.top) / 2, prof: trueSignal(warmColumn(f).map(layerOf)).truth };
+  W.things = W.things.filter(o => o !== th);
+  W.counts[th.kind]++;
+  sfx.hit(th.kind);
+  W.sparks.push({ f, z: W.graph.z, t: W.clock, kind: th.kind });
+}
+function warmHitNow() {                        // test hook: fire one pulse and resolve it at once
+  const f = beamFrac(), col = warmColumn(f);
+  if (!col.length) return null;
+  const th = col.reduce((a, b) => (a.base <= b.base ? a : b));
+  warmHit(th, f);
+  return th.kind;
+}
+function holdArrow(btn, dir) {                 // hold to slide, tap for a short step; sliding the finger off stops it
+  btn.addEventListener('pointerdown', e => {
+    if (S.state !== 'warm') return;
+    e.preventDefault();
+    btn.classList.add('down'); S.warm.dir = dir; S.warm.pos = clamp01(S.warm.pos + dir * TAP);
+  });
+  const off = () => { btn.classList.remove('down'); if (S.warm && S.warm.dir === dir) S.warm.dir = 0; };
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, off));
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+function drawWarm(now) {
+  const c = ctx, W = S.warm, sx = f => G.skyX0 + f * (G.skyX1 - G.skyX0), bx = beamX();
+  c.save();
+  c.beginPath(); c.rect(G.skyX0 - 4, 0, G.skyX1 - G.skyX0 + 8, G.bottom); c.clip();
+  for (const th of W.things) drawThing(c, th, sx, now);
+  c.strokeStyle = 'rgba(59,255,107,.22)'; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(bx, G.bottom); c.lineTo(bx, G.top - 30); c.stroke();
+  c.strokeStyle = '#3BFF6B'; c.lineWidth = 4; c.lineCap = 'round'; c.shadowColor = '#3BFF6B'; c.shadowBlur = 10;
+  for (const pu of W.pulses) {
+    const x = sx(pu.f), y = yOf(pu.z);
+    c.beginPath(); c.moveTo(x, Math.min(G.bottom, y + 24)); c.lineTo(x, y); c.stroke();
+  }
+  c.shadowBlur = 0;
+  for (const sp of W.sparks) {                 // a hit: a ring of sparks in the thing's colour
+    const age = (W.clock - sp.t) / 450;
+    if (age > 1) continue;
+    c.fillStyle = WARM_LOOK[sp.kind].color; c.globalAlpha = 1 - age;
+    for (let k = 0; k < 10; k++) {
+      const a = k / 10 * 6.283, r = 6 + 26 * age;
+      c.beginPath(); c.arc(sx(sp.f) + Math.cos(a) * r, yOf(sp.z) + Math.sin(a) * r, 2.2, 0, 6.3); c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+  W.sparks = W.sparks.filter(sp => W.clock - sp.t < 450);
+  c.restore();
+  drawInstrument(c, bx, true);
+  drawWarmPlot();
+  drawWarmCards();
+}
+function drawThing(c, th, sx, now) {           // original, kid-friendly art: dust puff, fog band, fluffy cloud
+  const x0 = sx(th.x0), x1 = sx(th.x1), w = x1 - x0, yT = yOf(th.top), yB = yOf(th.base), h = yB - yT;
+  const bob = Math.sin(now / 700 + th.phase) * 3, cx = (x0 + x1) / 2, cy = (yT + yB) / 2 + bob;
+  const age = S.warm.clock - th.born;
+  c.save(); c.globalAlpha = Math.max(0, Math.min(1, age / FADE_IN, (LIFE_MS - age) / FADE_OUT));
+  if (th.kind === 'dust') {
+    c.fillStyle = 'rgba(214,150,92,.30)';
+    c.beginPath(); c.ellipse(cx, cy, w / 2, h / 2, 0, 0, 6.3); c.fill();
+    for (const [u, v] of th.specks) {
+      const a = u * 6.283, r = Math.sqrt(v);
+      c.fillStyle = v > 0.5 ? '#F2B878' : '#C9834A';
+      c.beginPath(); c.arc(cx + Math.cos(a) * r * w * 0.45, cy + Math.sin(a) * r * h * 0.42, 1.8, 0, 6.3); c.fill();
+    }
+  } else if (th.kind === 'fog') {
+    for (let k = 0; k < 4; k++) {
+      c.fillStyle = `rgba(214,230,242,${0.10 + 0.05 * k})`;
+      rr(c, x0 + k * 4, yT + bob + k * 2, w - k * 8, Math.max(h - k * 4, 4), Math.max(h / 2 - k * 2, 2)); c.fill();
+    }
+  } else {
+    const r = Math.max(h * 0.6, 7);
+    c.fillStyle = 'rgba(255,255,255,.95)';
+    c.beginPath();
+    c.arc(cx - w * 0.24, cy + r * 0.25, r * 0.8, 0, 6.3); c.arc(cx, cy - r * 0.2, r, 0, 6.3);
+    c.arc(cx + w * 0.24, cy + r * 0.2, r * 0.85, 0, 6.3); c.fill();
+    c.fillRect(cx - w * 0.24, cy + r * 0.1, w * 0.48, r * 0.95);
+  }
+  c.restore();
+}
+function drawWarmPlot() {                      // the held fingerprint on the warm-up's one scale, named at its height
+  const c = ctx, W = S.warm, x0 = G.plotX0 + 8, pw = G.plotW - 16, prof = W.graph ? W.graph.prof : AIR;
+  c.save();
+  c.font = `600 12px ${FONT}`; c.textBaseline = 'middle'; c.fillStyle = '#E8E9F2'; c.textAlign = 'left';
+  c.fillText(t().signal, G.plotX0 + 10, G.top - 20);
+  c.beginPath(); c.rect(G.plotX0 + 2, G.top - 6, G.plotW - 4, G.bottom - G.top + 8); c.clip();
+  c.strokeStyle = '#3BFF6B'; c.lineWidth = 2.2; c.lineJoin = 'round'; c.beginPath();
+  for (let i = 0; i < NB; i++) {
+    const x = x0 + Math.min(prof[i] / WARM.smax, 1) * pw, y = yOf((i + 0.5) * DZ);
+    if (i) c.lineTo(x, y); else c.moveTo(x, y);
+  }
+  c.stroke();
+  c.restore();
+  if (W.graph) pill(`${t().warm.kinds[W.graph.kind]}!`, G.plotX1 - 6, yOf(W.graph.z), 'right',
+                    WARM_LOOK[W.graph.kind].color, '#0B1026');
+}
+function drawWarmCards() {                     // [dust][fog][cloud] under the graph: small fingerprint + how many hit
+  const c = ctx, W = S.warm, top = G.bottom + 8, h = G.h - 8 - top, gap = 4, cw = (G.plotW - 12 - 2 * gap) / 3;
+  if (h < 16) return;
+  WARM_KINDS.forEach((k, i) => {
+    const x = G.plotX0 + 6 + i * (cw + gap), n = W.counts[k];
+    c.fillStyle = n ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.04)'; rr(c, x, top, cw, h, 6); c.fill();
+    c.strokeStyle = n ? WARM_LOOK[k].color : 'rgba(255,255,255,.15)'; c.lineWidth = n ? 1.5 : 1; c.stroke();
+    const v = FP_TRUTH[k], fx = x + 4, fw = cw * 0.5, fy = top + 4, fh = h - 8;
+    c.strokeStyle = n ? '#3BFF6B' : 'rgba(59,255,107,.35)'; c.lineWidth = 1.3; c.beginPath();
+    for (let j = 0; j < NB; j += 4) {
+      const px = fx + Math.min(v[j] / WARM.smax, 1) * fw, py = fy + fh - j / NB * fh;
+      if (j) c.lineTo(px, py); else c.moveTo(px, py);
+    }
+    c.stroke();
+    c.fillStyle = n ? '#fff' : '#A9ACC0'; c.textAlign = 'right'; c.textBaseline = 'alphabetic';
+    c.font = `700 ${cw > 60 ? 14 : 12}px ${FONT}`; c.fillText(String(n), x + cw - 5, top + h - 6);
+    if (cw > 60) { c.font = `600 11px ${FONT}`; c.fillText(t().warm.kinds[k], x + cw - 5, top + 15); }
+  });
 }
 function startLevel() {
   Object.assign(S, { scene: makeScene(LEVELS[S.li]), sum: new Float32Array(NB), n: 0, shot: null, queue: 0,
                      markZ: null, dragging: false, parts: [], sparks: [], flash: 0, tipShown: false, state: 'guide' });
+  music.stop();                                // quiet while the guide is read; the round's tune starts on its first tap
   buildBg();
   $('fireBtn').classList.toggle('nudge', S.li === 0);
   $('okBtn').classList.remove('nudge');
@@ -854,13 +1377,14 @@ function startLevel() {
   showGuide();
 }
 function showGuide() {
-  if (S.state === 'start' || S.state === 'end') return;
+  if (S.state === 'start' || S.state === 'end' || S.state === 'warmEnd') return;
+  if (inWarm()) { $('warmOv').classList.add('show'); renderAll(); return; }
   renderGuide();
   $('guideOv').classList.add('show');
 }
 function closeGuide() {
   $('guideOv').classList.remove('show');
-  if (S.state === 'guide') { S.state = 'play'; renderAll(); }
+  if (S.state === 'guide') { S.state = 'play'; sfx.start(); music.play(LEVELS[S.li].id); renderAll(); }
 }
 function renderGuide() {
   $('gTitle').textContent = t().guideTitle(S.li + 1);
@@ -885,6 +1409,7 @@ function nextLevel() {
 function totalStars() { return S.results.reduce((a, r) => a + (r ? r.stars : 0), 0); }
 function showEnd() {
   S.state = 'end';
+  music.stop(); sfx.fanfare();
   renderAll();
   $('endOv').classList.add('show');
 }
@@ -896,15 +1421,17 @@ function toast(msg, ms) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), ms);
 }
 function renderHeader() {
-  $('lvlNo').textContent = t().level(S.li + 1);
-  $('lvlName').textContent = t().levels[S.li].name;
+  $('lvlNo').textContent = inWarm() ? t().warm.label : t().level(S.li + 1);
+  $('lvlName').textContent = inWarm() ? t().warm.sub : t().levels[S.li].name;
   $('total').textContent = `★ ${totalStars()}`;
   document.querySelectorAll('.langBtn').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
   $('muteBtn').textContent = muted ? '🔇' : '🔊';
 }
 function renderPanel() {
   const L = t().levels[S.li], el = $('panel');
-  if (S.state === 'reveal') {
+  if (inWarm()) {
+    el.textContent = t().warm.goal;
+  } else if (S.state === 'reveal') {
     const r = S.results[S.li], s = S.scene;
     el.innerHTML = `<div class="res"><span class="rs">${starText(r.stars)}</span><b>${t().praise[r.stars]}</b> `
       + `${t().off(r.err)} · ${t().truth[s.kind](km(s.target))}</div><div class="fact">💡 ${L.fact}</div>`;
@@ -920,10 +1447,12 @@ function renderButtons() {
   $('okBtn').textContent = t().confirm;
   $('okBtn').disabled = !(play && S.markZ !== null && S.n >= 1);
   $('nextBtn').textContent = S.li < LEVELS.length - 1 ? t().next : t().finish;
+  ['leftBtn', 'skipBtn', 'rightBtn'].forEach(id => $(id).classList.toggle('hide', !inWarm()));
+  $('skipBtn').textContent = t().warm.skip;
 }
 function renderStatic() {
   document.documentElement.lang = lang;
-  document.title = `${t().title} · TR40`;
+  document.title = `${t().title} · NARIT Atmos LiDAR`;
   $('sTitle').textContent = t().title; $('sSub').textContent = t().sub;
   $('how1').textContent = t().how1; $('how2').textContent = t().how2; $('how3').textContent = t().how3;
   $('startBtn').textContent = t().start;
@@ -944,6 +1473,8 @@ function renderAll() {
   renderStatic(); renderHeader(); renderPanel(); renderButtons();
   if (S.state === 'end') renderEnd();
   if ($('guideOv').classList.contains('show')) renderGuide();
+  if ($('warmOv').classList.contains('show') || $('warmEndOv').classList.contains('show')) renderWarm();
+  updateWatch(performance.now());
 }
 
 function setLang(l) {
@@ -953,18 +1484,55 @@ function setLang(l) {
 
 // ---- wiring ----
 document.querySelectorAll('.langBtn').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
-$('muteBtn').addEventListener('click', () => { muted = !muted; store.set('lidarGame.mute', muted ? '1' : '0'); renderHeader(); });
-$('fireBtn').addEventListener('click', fire);
-$('okBtn').addEventListener('click', confirmMark);
-$('nextBtn').addEventListener('click', nextLevel);
-$('startBtn').addEventListener('click', startGame);
+$('muteBtn').addEventListener('click', () => {
+  muted = !muted; store.set('lidarGame.mute', muted ? '1' : '0'); audio.apply(); renderHeader();
+});
+const tap = fn => () => { audio.unlock(); fn(); };   // a visitor's tap: the audio may start from here
+// the buttons that move the game on: on a small phone the next screen's button sits where this one was, so a
+// child's double tap skipped a screen; a real tap less than FLOW_GAP after the last one is ignored. Taps are
+// timed by when the finger touched (event.timeStamp), not when the code got to them: a slow phone busy drawing the
+// new screen still sees the two taps as quick. Scripted clicks pass, so the tests can click through;
+// lidarGame.tapAs(id, at) is a real tap at time `at` for the tests
+const FLOW = { startBtn: startGame, againBtn: startGame, warmGo, wSkip: goLevel1, skipBtn: goLevel1, weGo: goLevel1,
+               gBtn: closeGuide, okBtn: confirmMark, nextBtn: nextLevel };
+const FLOW_GAP = 400;
+let lastFlowTap = -Infinity;
+function flowTap(id, at) {                    // at: when a real tap happened; null for a scripted click
+  if (at != null) {
+    const quick = at - lastFlowTap < FLOW_GAP;
+    lastFlowTap = at;
+    if (quick) return;
+  }
+  audio.unlock(); FLOW[id]();
+}
+Object.keys(FLOW).forEach(id => $(id).addEventListener('click', e => flowTap(id, e.isTrusted ? e.timeStamp : null)));
+$('fireBtn').addEventListener('click', tap(fire));
 $('helpBtn').addEventListener('click', showGuide);
-$('gBtn').addEventListener('click', closeGuide);
-$('againBtn').addEventListener('click', startGame);
+['leftBtn', 'rightBtn'].forEach(id => $(id).addEventListener('pointerdown', () => audio.unlock()));
+holdArrow($('leftBtn'), -1); holdArrow($('rightBtn'), 1);
+document.addEventListener('keyup', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const d = e.key === 'ArrowLeft' ? -1 : 1;
+  $(d < 0 ? 'leftBtn' : 'rightBtn').classList.remove('down');
+  if (S.warm && S.warm.dir === d) S.warm.dir = 0;
+});
 document.addEventListener('keydown', e => {          // desktop: space fires, enter checks / goes on
-  if (e.code === 'Space') { e.preventDefault(); if (!$('guideOv').classList.contains('show')) fire(); }
+  if (e.code === 'Space' || e.key === 'Enter' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') audio.unlock();
+  const open = document.querySelector('.overlay.show');
+  if (S.state === 'warm' && !open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    e.preventDefault();
+    const d = e.key === 'ArrowLeft' ? -1 : 1;
+    if (!e.repeat) S.warm.pos = clamp01(S.warm.pos + d * TAP);
+    S.warm.dir = d; $(d < 0 ? 'leftBtn' : 'rightBtn').classList.add('down');
+  }
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (S.state === 'warm') { if (!open) warmFire(); } else if (!$('guideOv').classList.contains('show')) fire();
+  }
   if (e.key === 'Enter') {
-    if ($('guideOv').classList.contains('show')) closeGuide();
+    if ($('warmOv').classList.contains('show')) warmGo();
+    else if ($('warmEndOv').classList.contains('show')) goLevel1();
+    else if ($('guideOv').classList.contains('show')) closeGuide();
     else if (S.state === 'play') confirmMark(); else if (S.state === 'reveal') nextLevel();
   }
 });
@@ -974,7 +1542,21 @@ renderAll();
 requestAnimationFrame(frame);
 
 // a handle for testing in the browser (drives the same functions the buttons do)
-window.lidarGame = { S, LEVELS, startGame, fire, confirmMark, nextLevel, setLang, closeGuide, showGuide, pause(on) { paused = on; },
+window.lidarGame = { S, LEVELS, WARM, TUNES, trueSignal, layerOf, layout,
+  audio: () => ({ ctx: audio.ctx ? audio.ctx.state : 'none', track: music.track, playing: !!music.timer && !muted }),
+  sounds: () => sfx.log.slice(),
+  tapAs: (id, at = performance.now()) => (id in FLOW ? flowTap(id, at) : $(id).click()),
+  warm: { state: () => S.state, left: () => (S.warm ? S.warm.left : WARM.secs),
+          step(ms) { for (let k = 0; k < ms; k += 16) warmUpdate(Math.min(16, ms - k)); },
+          update: ms => warmUpdate(ms), go: warmGo, skip: goLevel1,
+          spawn: (kind, opts = {}) => warmSpawn(kind, { x: beamFrac(), ...opts }), clear() { S.warm.things = []; },
+          hitNow: warmHitNow, counts: () => ({ ...S.warm.counts }),
+          graph: () => ({ kind: S.warm.graph ? S.warm.graph.kind : null, z: S.warm.graph ? S.warm.graph.z : null,
+                          prof: Array.from(S.warm.graph ? S.warm.graph.prof : AIR) }),
+          things: () => S.warm.things.map(o => ({ kind: o.kind, x0: o.x0, x1: o.x1, base: o.base, top: o.top })),
+          spawned: () => S.warm.spawned.slice(),
+          pos: () => ({ frac: S.warm.pos, x: beamX(), skyX0: G.skyX0, skyX1: G.skyX1 }) },
+  startGame, fire, confirmMark, nextLevel, setLang, closeGuide, showGuide, pause(on) { paused = on; },
   mark(z) { if (S.state === 'play' && S.n >= 1) { S.markZ = z; renderButtons(); } } };
 })();
 </script>
