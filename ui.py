@@ -79,7 +79,9 @@ BASE_RULES = """
   .st-key-game-top { position: fixed; top: 8px; left: 52px; right: auto; width: auto !important; z-index: 999990; }
   .st-key-go-data button { min-height: 44px; padding: 0 14px; }
   .st-key-go-data button p { font-size: 15px; }
-  .st-key-game-frame iframe[data-testid="stIFrame"] { height: calc(100vh - 76px) !important; height: calc(100dvh - 76px) !important; }
+  /* the frame ends above the bottom 46 px, where Streamlit Cloud draws its badge and the creator's avatar outside the
+     app (phone check 2026-12-15: it covered the game's right button) */
+  .st-key-game-frame iframe[data-testid="stIFrame"] { height: calc(100vh - 124px) !important; height: calc(100dvh - 124px) !important; }
 }
 """
 
@@ -141,6 +143,12 @@ SPLASH_RULES = """
   align-items: center; justify-content: center; font-size: 42px; padding-left: 6px;
   box-shadow: 0 6px 24px rgba(0,0,0,.45); }
 [data-testid="stAlert"] { margin-top: 80px; }
+/* a phone (check 2026-12-15): a smaller button lifted by 9 % of the width keeps "ดูวิดีโอ" above the first frame's
+   caption (its top is at 76 % of the height) */
+@media (max-width: 640px) {
+  .splash-play { gap: 4px; padding-bottom: 9%; font-size: 15px; }
+  .splash-play b { width: 60px; height: 60px; font-size: 26px; padding-left: 4px; }
+}
 """
 
 
