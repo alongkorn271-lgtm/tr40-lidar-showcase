@@ -45,6 +45,8 @@ STEPS = (("intro", {"th": "แนะนำ", "en": "Intro"}, "🎬"),
          ("ptype", "Particle type", "🧩"))
 KEYS = [s[0] for s in STEPS]
 DATA_STEPS = ("display", "ptype")                   # the pages that show one day: the day box is drawn for these
+OPEN_DAY = "2026-12-24"        # the day the data pages open on: the clearest of its week (user 2026-12-29); when that
+                               # day is not on the site (another week), the last day
 LANGS = ("th", "en")
 LANG_LABEL = {"th": "ไทย", "en": "EN"}
 EN_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -459,7 +461,7 @@ with st.sidebar:
     # (after ไทย -> EN it still read "20 พ.ย. 2569"), so a language switch draws a new box seeded with the day
     chosen = st.session_state.get("day_iso")
     if chosen not in days:
-        chosen = days[-1]
+        chosen = OPEN_DAY if OPEN_DAY in days else days[-1]
     # the page the radio below will return (a page button's callback has set it already); read now so the day
     # box keeps its place above the menu on the data pages and is left out on the intro and the game
     on_data = st.session_state.get("step", KEYS[0]) in DATA_STEPS
