@@ -1,0 +1,34 @@
+{
+ "version": 6,
+ "day": "2026-12-24",
+ "alt_column": "ALT_upper_m",
+ "key": [
+  6,
+  "ALT_upper_m",
+  {
+   "r_max_m": 15000.0,
+   "ptype_width": 1460
+  },
+  [
+   [
+    "NRB-2026-12-24.xlsx",
+    82448249,
+    1798429003772034500
+   ],
+   [
+    "ALT-2026-12-24.xlsx",
+    9470678,
+    1798429041024932900
+   ]
+  ]
+ ],
+ "display": "display.npz",
+ "pictures": [
+  {
+   "kind": "ptype_tr40",
+   "file": "ptype_tr40.png",
+   "title": "Particle type — TR40",
+   "caption": "ชนิดอนุภาคจาก TR40 (δ × R_att) · เส้นดำ = ALT ของเรา (กลวง = ไม่แน่ใจ, ประ = ยอดล่าง)"
+  }
+ ]
+}

@@ -7,7 +7,7 @@ one RTI each, one "RTI as lines" each, and both profiles on one panel in main_v2
 ⊥ orange); δ_v is its own RTI. A phone gets the "phone" layout: the same drawing on a narrower figure, so its text
 reads at 375 px, with short titles. The height axis is standard at 15 km. "RTI as lines" is main_v2's
 _render_rti_lines_panel for the TR40 alone.
-Only TR40 data: no Mini-MPL line or panel is drawn here.
+Only TR40 data is drawn here.
 
 This file is copied as it is next to the deploy app, so it imports nothing from this repo.
 """

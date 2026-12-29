@@ -1,7 +1,7 @@
 # TR40 LiDAR — ข้อมูลดาวน์โหลด / Downloads
 
 สถานี: NARIT เชียงใหม่ (18.8542 N, 98.9586 E) · เครื่อง: TR40 elastic Mie lidar 532 nm
-ช่วงข้อมูล / Period: 2026-11-18 – 2026-11-24 · สร้างไฟล์ / Written: 2026-12-03
+ช่วงข้อมูล / Period: 2026-12-23 – 2026-12-27 · สร้างไฟล์ / Written: 2026-12-29
 
 แต่ละวันมี 2 ไฟล์ / Two files per day:
 - `TR40-<วัน>-summary.csv` — หนึ่งแถวต่อหนึ่งโปรไฟล์ / one row per profile
@@ -69,5 +69,5 @@ ratio. ข้อมูลย่อจากความละเอียด 3.7
 ## สัญญาอนุญาตและการอ้างอิง / License and citation
 CC BY 4.0
 
-อ้างอิง / Cite as: NARIT TR40 LiDAR team, TR40 532 nm elastic lidar, Chiang Mai, 2026-11-18 – 2026-11-24.
+อ้างอิง / Cite as: NARIT TR40 LiDAR team, TR40 532 nm elastic lidar, Chiang Mai, 2026-12-23 – 2026-12-27.
 National Astronomical Research Institute of Thailand (NARIT).

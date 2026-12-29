@@ -57,7 +57,7 @@ TEXT = {
         "no_video": "ยังไม่มีวิดีโอ — เรนเดอร์ก่อนด้วย `python -m web_showcase.video.render`",
         "no_game": "ไม่พบไฟล์เกม game/lidar_game.html",
         "sub_display": "ภาพ NRB ทั้งวันของ NARIT Atmos LiDAR ช่อง ∥ และ ⊥ ถึง 15 km · เลือกแผงได้ที่การ์ดตัวเลือก",
-        "sub_ptype": "ชนิดอนุภาคจากสองแกน δ × R_att · NARIT Atmos LiDAR และ Mini-MPL",
+        "sub_ptype": "ชนิดอนุภาคจากสองแกน δ × R_att ของ NARIT Atmos LiDAR",
         "date": "วันที่",
         "data": "ข้อมูลวันนี้ · NARIT Atmos LiDAR (TR40)",
         "zip": "ดาวน์โหลดข้อมูลวันนี้ (.zip)",
@@ -70,7 +70,6 @@ TEXT = {
         "drange": "ช่วงสี δ_v",
         "time": "เวลาของ Profile (ท้องถิ่น)",
         "no_panel": "เลือกอย่างน้อยหนึ่งแผง",
-        "no_mpl": "ไม่มีภาพ Mini-MPL วันนี้",
         "no_data": "ยังไม่มีข้อมูลในโฟลเดอร์ pictures/ — เตรียมก่อนด้วย `python -m web_showcase.render_pictures`",
         "cap_axes": "แนวนอน = เวลาท้องถิ่น · แนวตั้ง = ความสูง",
         "cap_rti": "แผงบน = ช่อง ∥ (ขนาน) · แผงถัดไป = ช่อง ⊥ (ตั้งฉาก) · สีแดง = สัญญาณกลับมาแรง (ละอองหนาแน่น)",
@@ -91,7 +90,7 @@ TEXT = {
         "no_game": "The game file game/lidar_game.html is missing",
         "sub_display": "The NARIT Atmos LiDAR's whole-day NRB, ∥ and ⊥, up to 15 km · choose the panels in the "
                        "options card",
-        "sub_ptype": "Particle type on two axes, δ × R_att · NARIT Atmos LiDAR and Mini-MPL",
+        "sub_ptype": "Particle type on two axes, δ × R_att, from the NARIT Atmos LiDAR",
         "date": "Date",
         "data": "Today's data · NARIT Atmos LiDAR (TR40)",
         "zip": "Download today's data (.zip)",
@@ -104,7 +103,6 @@ TEXT = {
         "drange": "δ_v colour range",
         "time": "Profile time (local)",
         "no_panel": "Choose at least one panel",
-        "no_mpl": "No Mini-MPL picture for this day",
         "no_data": "No data in the pictures/ folder yet — prepare it with `python -m web_showcase.render_pictures`",
         "cap_axes": "Across = local time · up = height",
         "cap_rti": "Top panel = the ∥ (parallel) channel · next = the ⊥ (perpendicular) channel · "
@@ -122,25 +120,18 @@ TEXT = {
 # what each shows in the chosen language. Short, so the options card does not wrap them at 1280 px
 OPTION_NAMES = {"rti": "Prototype RTI", "delta": "δ_v RTI", "alt": "ALT overlay", "lines": "RTI as Line",
                 "profile": "Profile view", "altcmp": "ALT Compare"}
-# the particle pictures' titles and captions in both languages, naming the instrument as visitors know it; the
-# manifest.json that comes with the pictures is the fallback for a picture kind not listed here
+# the particle picture's title and caption in both languages, naming the instrument as visitors know it. Only a
+# picture kind listed here is shown (pictures of older weeks also hold another instrument's; user 2026-12-29: ours only)
 PTYPE_TEXT = {
     "th": {
         "ptype_tr40": ("Particle type — NARIT Atmos LiDAR",
                        "ชนิดอนุภาคจาก NARIT Atmos LiDAR (δ × R_att) · เส้นดำ = ALT ของเรา (กลวง = ไม่แน่ใจ, "
                        "ประ = ยอดล่าง)"),
-        "ptype_mpl": ("Particle type — Mini-MPL",
-                      "ชนิดอนุภาคจาก Mini-MPL ด้วยกฎเดียวกับ NARIT Atmos LiDAR ไว้เทียบ · เส้นดำบนภาพนี้ = PBL "
-                      "ที่โปรแกรม SigmaMPL ของเครื่อง MPL คำนวณเอง (คนละวิธี ไม่ใช่ ALT)"),
     },
     "en": {
         "ptype_tr40": ("Particle type — NARIT Atmos LiDAR",
                        "Particle type from the NARIT Atmos LiDAR (δ × R_att) · black line = our ALT (hollow = "
                        "uncertain, dashed = lower top)"),
-        "ptype_mpl": ("Particle type — Mini-MPL",
-                      "Particle type from the Mini-MPL with the NARIT Atmos LiDAR's rules, for comparison · the "
-                      "black line on this picture is the PBL that the MPL's own SigmaMPL software computes (a "
-                      "different method, not ALT)"),
     },
 }
 # the option widgets' starting values; set through session state (no default= / value= on the widgets), so a
@@ -444,14 +435,13 @@ def display_page(day: str) -> None:
 def ptype_page(day: str) -> None:
     entries = manifest(str(PICS_DIR), day, day_stamp(PICS_DIR, day))["pictures"]
     for e in entries:
-        title, caption = e["title"], e["caption"]
-        title, caption = PTYPE_TEXT[lang].get(e["kind"], (title, caption))
+        if e["kind"] not in PTYPE_TEXT[lang]:
+            continue
+        title, caption = PTYPE_TEXT[lang][e["kind"]]
         with st.container(border=True, key=f"pic-{e['kind']}"):
             st.markdown(f"<div class='card-title'>{ui.escape(title)}</div>", unsafe_allow_html=True)
             st.image(str(PICS_DIR / day / e["file"]), width="stretch")
             st.caption(caption)
-    if not any(e["kind"] == "ptype_mpl" for e in entries):
-        st.info(T["no_mpl"])
 
 
 days = picture_days(PICS_DIR)

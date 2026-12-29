@@ -2,8 +2,8 @@
 
 เปิดมาที่วิดีโอแนะนำเต็มจอ (นักวิทย์การ์ตูนเล่า ใน media/ แตะ ▶ เล่นพร้อมเสียง หรือกดข้าม) → หน้าเล่นเกม (game/lidar_game.html)
 → ปุ่มไปดูข้อมูลจริง
-หน้า Display ของ main_v2 วาดสดจากตัวเลขของ TR40 + ภาพ Particle type ของวันที่ 2026-11-18 ถึง 2026-11-24
-(7 วัน) · LiDAR TR40 532 nm · NARIT เชียงใหม่ · ข้อมูลใน pictures/ เตรียมด้วย `render_pictures`
+หน้า Display ของ main_v2 วาดสดจากตัวเลขของ TR40 + ภาพ Particle type ของวันที่ 2026-12-23 ถึง 2026-12-27
+(5 วัน) · LiDAR TR40 532 nm · NARIT เชียงใหม่ · ข้อมูลใน pictures/ เตรียมด้วย `render_pictures`
 สร้างจาก repo หลักด้วย `web_showcase/pack_streamlit.py` — อย่าแก้ไฟล์ในนี้ด้วยมือ ให้ pack ใหม่
 
 ## Deploy บน Streamlit Community Cloud
