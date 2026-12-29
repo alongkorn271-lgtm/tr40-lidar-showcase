@@ -440,7 +440,7 @@ def ptype_page(day: str) -> None:
         title, caption = PTYPE_TEXT[lang][e["kind"]]
         with st.container(border=True, key=f"pic-{e['kind']}"):
             st.markdown(f"<div class='card-title'>{ui.escape(title)}</div>", unsafe_allow_html=True)
-            st.image(str(PICS_DIR / day / e["file"]), width="stretch")
+            st.image(str(PICS_DIR / day / e["file"]), width="stretch", output_format="PNG")   # auto = JPEG
             st.caption(caption)
 
 
